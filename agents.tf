@@ -1,4 +1,3 @@
-/*
 // создать ВМ agent-a
 resource "yandex_compute_instance" "agent-a" {
   name        = "agent-a" // имя ВМ в облачной консоли
@@ -69,4 +68,3 @@ resource "yandex_compute_instance" "agent-b" {
     security_group_ids = [yandex_vpc_security_group.LAN.id, yandex_vpc_security_group.agents-sg.id]
   }
 }
-*/
