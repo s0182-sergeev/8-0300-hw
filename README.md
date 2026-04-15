@@ -25,12 +25,12 @@
 ### Задание 1
 
 ДЗ выполнил на трех ВМ Ubuntu 22.04, развернутых в Yandex Cloud через манифесты terraform и ansible.
-На первой ВМ (zabbix, с публичным адресом IP) развернул сервер Zabbix. На двух других ВМ (agent-a и agent-b,
-без публичного адреса IP) установил агенты Zabbix.
+На первой ВМ (имя zabbix, с публичным адресом 93.77.180.187) развернул сервер Zabbix.
+На двух других ВМ (имена agent-a и agent-b, без публичного адреса IP) установил агенты Zabbix.
 
 1. Выполняя ДЗ, сверялся с процессом, отражённым в записи лекции.
-2. В веб-интерфейсе сервера Zabbix http://111.88.248.77/zabbix в разделе Data collection/Templates
-создал мой шаблон Test Template:
+2. В веб-интерфейсе сервера Zabbix http://93.77.180.187/zabbix в разделе "Data collection/Templates"
+создал мой шаблон "Test Template":
 
 ![Cкриншот 2](screenshot/screen01.png)
 
@@ -53,21 +53,21 @@
 ```
 terraform validate && terraform apply
 ```
-Подготовил файл install_zabbix_agent.yml для установки агента Zabbix на ВМ: указал адрес сервера 10.0.1.24
-во внутренней сети и адрес репозитория Zabbix 
-https://repo.zabbix.com/zabbix/7.0/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_7.0+ubuntu22.04_all.deb
-В терминале своей ОС выполнил плейбук:
+Подготовил файл install_zabbix_agent.yml для установки агента Zabbix на ВМ agent-a и agent-b: указал адрес сервера
+Zabbix 10.0.1.24 во внутренней сети и адрес репозитория Zabbix
+https://repo.zabbix.com/zabbix/7.0/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_7.0+ubuntu22.04_all.deb.
+В терминале своей ОС проверил доступ и выполнил плейбук:
 ```
 ansible agents -m ping
 ansible-playbook install_zabbix_agent.yml
 ```
-3. Проверил настройку на одной ВМ в файле конфигурации агента agent-a и запуск агента:
+3. Проверил корректность настройки файла конфигурации агента Zabbix на ВМ agent-a и состояние службы агента:
 ```
 sudo nano /etc/zabbix/zabbix_agentd.conf
 sudo systemctl status zabbix-agent
 ```
-4. В веб-интерфейсе сервера Zabbix вручную добавил агентов Zabbix в разделе Monitoring/Hosts.
-5. Прикрепил хосты к шаблону Linux by Zabbix Agent:
+4. В веб-интерфейсе сервера Zabbix вручную добавил агентов Zabbix в разделе "Monitoring/Hosts".
+5. Прикрепил хосты агентов Zabbix к шаблону "Linux by Zabbix Agent":
 
 ![Cкриншот 5](screenshot/screen05.png)
 
@@ -75,7 +75,7 @@ sudo systemctl status zabbix-agent
 
 ![Cкриншот 7](screenshot/screen07.png)
 
-6. Проверил, что в разделе Monitoring/Latest Data начали появляться данные с добавленных агентов:
+6. Проверил, что в разделе "Monitoring/Latest Data" начали появляться данные с добавленных агентов:
 
 ![Cкриншот 8](screenshot/screen08.png)
 
@@ -84,9 +84,9 @@ sudo systemctl status zabbix-agent
 ### Задание 3
 
 1. Выполняя ДЗ, сверялся с процессом, отражённым в записи лекции.
-2. В разделе Data collection/Templates в настройках каждого хоста прикрепил его к своему шаблон Test Template.
-3. Шаблон Linux by Zabbix Agent не удается привязать, потому что Item "system.cpu.util[,user]" из моего шаблона
-дублирует Item в шаблоне Linux by Zabbix Agent:
+2. В разделе "Data collection/Templates" в настройках каждого хоста прикрепил его к своему шаблон "Test Template".
+3. Шаблон "Linux by Zabbix Agent" не удается привязать, потому что Item "system.cpu.util[,user]" из моего шаблона
+дублирует Item в шаблоне "Linux by Zabbix Agent":
 
 ![Cкриншот 9](screenshot/screen09.png)
 
@@ -98,7 +98,7 @@ sudo systemctl status zabbix-agent
 
 ![Cкриншот 13](screenshot/screen13.png)
 
-4. Проверил в раздел Monitoring/Latest Data, что начали поступать данные Item из моего шаблона:
+4. Проверил в разделе "Monitoring/Latest Data", что начали поступать данные Item из моего шаблона:
 
 ![Cкриншот 14](screenshot/screen14.png)
 
