@@ -1,0 +1,57 @@
+---
+- name: Установка и настройка Zabbix Agent на Ubuntu
+  hosts: agents
+  become: yes
+  vars:
+    zabbix_server_ip: "10.0.1.24" # Укажите IP вашего Zabbix сервера
+    zabbix_agent_hostname: "{{ ansible_hostname }}"
+    
+  tasks:
+    - name: Установить репозиторий Zabbix (APT)
+      apt:
+        deb: "https://repo.zabbix.com/zabbix/7.0/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_7.0+ubuntu22.04_all.deb"
+        state: present
+      register: zabbix_repo
+
+    - name: Обновить apt кэш
+      apt:
+        update_cache: yes
+      when: zabbix_repo.changed
+
+    - name: Установить zabbix-agent
+      apt:
+        name: zabbix-agent
+        state: present
+
+    - name: Настроить zabbix_agentd.conf (Server)
+      lineinfile:
+        path: /etc/zabbix/zabbix_agentd.conf
+        regexp: '^Server='
+        line: "Server={{ zabbix_server_ip }}"
+      notify: restart zabbix-agent
+
+    - name: Настроить zabbix_agentd.conf (ServerActive)
+      lineinfile:
+        path: /etc/zabbix/zabbix_agentd.conf
+        regexp: '^ServerActive='
+        line: "ServerActive={{ zabbix_server_ip }}"
+      notify: restart zabbix-agent
+
+    - name: Настроить zabbix_agentd.conf (Hostname)
+      lineinfile:
+        path: /etc/zabbix/zabbix_agentd.conf
+        regexp: '^Hostname='
+        line: "Hostname={{ zabbix_agent_hostname }}"
+      notify: restart zabbix-agent
+
+    - name: Убедиться, что zabbix-agent работает и включен
+      systemd:
+        name: zabbix-agent
+        state: restarted
+        enabled: yes
+
+  handlers:
+    - name: restart zabbix-agent
+      systemd:
+        name: zabbix-agent
+        state: restarted

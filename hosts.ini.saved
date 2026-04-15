@@ -1,0 +1,14 @@
+[zabbix]
+93.77.180.187
+# подключение ssh test@93.77.180.187
+# адрес во внутренней сети 10.0.1.24
+# адрес веб-интерфейс zabbix http://93.77.180.187/zabbix/
+
+[agents]
+10.0.1.34 # адрес agent-a
+# подключение ssh test@10.0.1.34 -J test@93.77.180.187
+10.0.2.23 # адрес agent-b
+# подключение ssh test@$10.0.2.23 -J test@93.77.180.187
+
+[agents:vars]
+ansible_ssh_common_args='-o ProxyCommand="ssh -p 22 -W %h:%p -q test@93.77.180.187"'
