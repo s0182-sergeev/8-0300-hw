@@ -2,8 +2,9 @@
 *.terraformrc
 *.tfstate
 *.tfstate.*
-terraform.tfvars
+*.tfvars
 *.tf
 *.cfg
 *.yml
 *.ini
+.*
